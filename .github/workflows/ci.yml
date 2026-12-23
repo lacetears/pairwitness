@@ -1,0 +1,27 @@
+name: verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build, enumerate and exercise the CLI
+        run: make -j2 test demo
+      - name: Compare skewed and balanced groups
+        run: make stages BUILD=build/clang CXX=clang++
+      - name: Static analysis
+        run: make analyze
+      - name: Check heap safety and undefined behavior
+        run: make -j2 asan CXX=clang++

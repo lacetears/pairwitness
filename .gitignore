@@ -1,0 +1,11 @@
+/build/
+/local/
+*.csv
+!examples/*.csv
+*.json
+*.profraw
+*.dSYM/
+__pycache__/
+.venv/
+.env*
+.DS_Store
